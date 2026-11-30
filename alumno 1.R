@@ -5,36 +5,30 @@
 # ------------------------------------------------------------------------------
 # 1. PREPARACIÓN Y LIMPIEZA DE DATOS (Puntos 1, 2 y 3)
 # ------------------------------------------------------------------------------
-# Fijar el directorio de trabajo donde están los CSV (con barras normales /):
+# Fijar el directorio de trabajo donde está el CSV (con barras normales /):
 # setwd("C:/ruta/a/tu/carpeta")
 
-# Lectura de los ficheros CSV en formato inglés (separador "," y decimal ".")
-temp <- read.csv("average-annual-surface-temperature.csv")
-alc  <- read.csv("total-alcohol-consumption-per-capita-litres-of-pure-alcohol.csv")
+# Lectura del fichero CSV en formato con separador ";" y decimal ","
+# (Si lo pegas directamente desde el texto sin archivo, puedes usar read.csv2(text = "..."))
+datos <- read.csv2("tabla_datos_limpiada.csv", stringsAsFactors = FALSE)
 
-# Emparejar los países de ambos ficheros mediante el código ISO (Code)
-pos <- match(temp$Code, alc$Code)
+# Asegurar que las columnas numéricas sean de tipo numeric
+datos$Temperatura <- as.numeric(datos$Temperatura)
+datos$Alcohol     <- as.numeric(datos$Alcohol)
+datos$PIB         <- as.numeric(datos$PIB)
 
-# Crear el data frame limpio con las variables de interés
-datos <- data.frame(
-  Pais        = temp$Entity,
-  Codigo      = temp$Code,
-  Temperatura = temp$Average.surface.temperature,
-  Alcohol     = alc$Alcohol.consumption[pos]
-)
-
-# Eliminar las filas con valores faltantes (NA)
-datos <- na.omit(datos)
+# Eliminar las filas con valores faltantes (NA) en las variables de análisis
+datos <- na.omit(datos[, c("Pais", "Codigo", "Temperatura", "Alcohol", "PIB")])
 
 # Guardar el conjunto de datos limpio (opcional) y visualizarlo
-write.csv2(datos, "datos_limpios_alcohol_temperatura.csv")
+write.csv2(datos, "datos_limpios_alcohol_temperatura.csv", row.names = FALSE)
 # View(datos)
 
 # Extraer las dos variables como vectores para trabajar cómodamente (como en Práctica 2)
 Temperatura <- datos$Temperatura
 Alcohol     <- datos$Alcohol
 
-# Comprobar tamaño de la muestra (debe ser >= 30; se obtienen n = 175 países)
+# Comprobar tamaño de la muestra
 n <- length(Alcohol)
 n
 
